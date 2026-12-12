@@ -1,2 +1,2 @@
-# AI Explorer Academy 0.7
-24 lessons, 48 quizzes, 12 projects, 5 games, 5 studios, 16 flashcards. Separate parent tabs and local PIN. Persian audio is experimental; optional manual Azure voice samples require a repository secret AZURE_SPEECH_KEY and variable AZURE_SPEECH_REGION. No live child cloud calls or credentials in site. No automatic paid calls. Human listening approval required before neural voice deployment.
+# AI Explorer Academy 0.9 — supervised pilot
+Persian, parent-guided AI literacy ages 8–10. See STANDARDS.md. Automated accessibility gates are not certification; voice and educational review remain required. No account or app telemetry. Local PIN and progress only.

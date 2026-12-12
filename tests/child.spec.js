@@ -169,3 +169,26 @@ test('standards: offline alternatives and parent evidence',async({page})=>{
  await page.getByRole('button',{name:'مستقل',exact:true}).first().click();
  await expect(page.getByText('ماشین باهوش؟ · مستقل',{exact:true})).toBeVisible();
 });
+
+test('wellbeing, competency evidence and local data validation',async({page})=>{
+ await page.addInitScript(()=>{if(!localStorage.getItem("ai-explorer-academy-v1"))localStorage.setItem("ai-explorer-academy-v1",JSON.stringify({voice:"off",minutes:999,competency:{U01:8,U02:1,UNKNOWN:2},evidence:{UNKNOWN:{level:2}},completed:{UNKNOWN:"1"},unexpected:"not retained"}));});
+ await page.goto('http://127.0.0.1:8080/');
+ await page.getByRole('button',{name:'استراحت'}).click();
+ await expect(page.getByRole('heading',{name:'وقت استراحت'})).toBeVisible();
+ await page.getByRole('button',{name:'ادامه یادگیری'}).click();
+ await page.getByRole('button',{name:'راهنمای ایمنی'}).click();
+ await expect(page.getByRole('heading',{name:'راهنمای ایمنی'})).toBeVisible();
+ await page.getByRole('button',{name:'ادامه یادگیری'}).click();
+ expect(await page.evaluate(()=>[state.competency.U01??null,state.competency.U02,state.competency.UNKNOWN??null,state.minutes])).toEqual([null,1,null,45]);
+ await page.getByRole('button',{name:'بخش والد'}).click();
+ await page.getByLabel('رمز والد',{exact:true}).fill('1234');
+ await page.getByRole('button',{name:'باز کردن پنل'}).click();
+ await page.getByRole('button',{name:'ارزیابی',exact:false}).first().click();
+ await expect(page.getByRole('heading',{name:'۱۲ شایستگی هوش مصنوعی'})).toBeVisible();
+ await page.getByText('اختیار انسان · هنوز مشاهده نشده',{exact:true}).click();
+ await page.getByRole('button',{name:'مستقل',exact:true}).first().click();
+ await expect(page.getByText('اختیار انسان · مستقل',{exact:true})).toBeVisible();
+ await page.reload();
+ expect(await page.evaluate(()=>state.competency.U01)).toBe(2);
+ expect(await page.evaluate(()=>Object.hasOwn(state,'unexpected'))).toBe(false);
+});

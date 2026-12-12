@@ -1,24 +1,10 @@
-# Standards alignment and release criteria — 0.8.0
-Scope: age 8–10, static parent-led Persian pilot. Not certified.
-- UNESCO 2024: all 24 lessons mapped to four dimensions and three progression levels. Full competency-level assessment and educator review remain open.
-- AI4K12 grades 3–5: five big ideas mapped. Reasoning representation depth and natural language/social impact progression require expert review.
-- CSTA 2026 / ISTE: algorithms, testing, data, digital citizen, creative communication. Complete grade-indicator mapping, networks and collaboration remain partial.
-- CAST UDL 3.0: offline alternatives, oral/drawn/manipulative demonstration, no time pressure. Child observation and assistive technology tests pending.
-- UNICEF 3.0: no open chat, ads, accounts, child microphone or social features. Child-rights impact assessment and inclusive review pending.
-- WCAG 2.2 AA: RTL, visible focus, labels, narrow viewport and keyboard intent. Manual screen reader, zoom, contrast, keyboard and criterion audit pending; no AA conformance claim.
-- ICO/COPPA/GDPR where applicable: local progress, no app telemetry; host technical logs, jurisdiction, legal applicability and DPIA require review.
-- OWASP ASVS 5 / NIST SSDF: CSP, local PIN and release CI; full applicable-control assessment and dependency audit pending. PIN is UI-only.
-- Persian voice: 169 editorial narration texts; mute and local voice; neural unavailable pending listening approval. Audio quality acceptance remains blocked.
-## Release gates
-Automated checks: schema, mapping, lesson references, JS syntax, browser regression, evidence and offline alternatives. Human checks before stable educational release: independent age-appropriate educator review, learner usability with parent, Persian listening, accessibility and privacy applicability review. Until then label supervised pilot, no school deployment or sensitive records.
-## References
-- UNESCO 2024: https://www.unesco.org/en/articles/ai-competency-framework-students
-- AI4K12 grades 3–5: https://ai4k12.org/gradeband-progression-charts/
-- CSTA 2026: https://csteachers.org/pk12standards/view/
-- ISTE: https://iste.org/standards/students
-- CAST UDL 3.0: https://udlguidelines.cast.org/
-- UNICEF 3.0: https://www.unicef.org/innocenti/reports/policy-guidance-ai-children
-- WCAG 2.2: https://www.w3.org/TR/wcag/
-- ICO Children's Code: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/
-- OWASP ASVS 5.0: https://asvs.owasp.org/
-- NIST SSDF 1.1: https://csrc.nist.gov/pubs/sp/800/218/final
+# Standards verification — 0.9 supervised pilot
+Scope: 8–10, static parent-guided AI literacy. Not a certification or legal compliance claim.
+- UNESCO: twelve age-adapted competency activities mapped across four dimensions and three levels; separate parent observations, not automatic mastery. AI4K12 five big ideas and 24 lesson mappings retained.
+- UDL: alternative offline tasks, optional narration, oral/drawing/manipulative demonstration, breaks without penalties. UNICEF: child safety notice, parent controls, no direct online AI, no child account, advertising, tracking by application, or social features. GitHub hosting may process technical data.
+- Accessibility: automated axe WCAG A/AA scan on 11 views, keyboard and 390px checks. Automated failures block public deployment. Manual screen reader, zoom, motor/visual usability, audio and all applicable criteria still need human verification. No WCAG conformance claim.
+- Data integrity: allowlisted versioned IDs, valid values, no unexpected keys, parent observation separate from activity completion. PIN UI-only and local; no sensitive records. No cloud backup.
+- Release: build/deploy permissions split; updated pinned browser/test tools; actual CI evidence required. Browser tests on synthetic local fixtures.
+- Voice: local parent can mark listening samples understandable or reject; no claim that machine voice is suitable until human review. Azure sample workflow still requires credentials and listening approval.
+- Remaining release criteria: independent educator assessment and child usability with supervision, manual WCAG audit, Persian voice review, jurisdiction-specific privacy/child-rights review, full supply-chain and applicable security control audit. Stable/certified release is BLOCKED pending these. Pilot updates may deploy only on successful automated gates.
+References: UNESCO 2024, AI4K12 grades 3–5, CSTA, ISTE, CAST UDL 3.0, UNICEF 3.0, WCAG 2.2, ICO Children's Code, OWASP ASVS 5, NIST SSDF. See private standards/age-08-10.json and RELEASE-CRITERIA.md.
