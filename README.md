@@ -1,2 +1,2 @@
-# ai-explorer-academy
-Persian parent-led AI literacy educational web app. No personal learner data.
+# AI Explorer Academy
+Anonymous Persian parent-led educational app. Static GitHub Pages distribution; no user accounts, no analytics or network calls by the app. Progress stays in local browser storage; answer keys are public and the parent area is not authenticated. No personal learner records. Original teaching content is a pilot, not an officially certified curriculum. Vazirmatn v33.003, SIL OFL 1.1, see OFL.txt.
