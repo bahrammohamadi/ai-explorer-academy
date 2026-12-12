@@ -14,7 +14,15 @@ for q in data["quiz"]:
     texts[q["id"]+"-feedback"]=q["feedback"]
 for p in data["projects"]:
     texts[p["id"]]=p["title"]+"، "+p["deliverable"]+"، "+p["acceptance"]
-assert len(texts)==130, len(texts)
+for g in data["games"]:
+    texts["game-"+g["id"]]=g["intro"]
+    for r in g["rounds"]:
+        texts[r["id"]]=r["prompt"]+"، گزینه‌ها: "+"، ".join(r["options"])
+for f in data["cards"]:
+    texts[f["id"]]=f["fa"]+"، "+f["definition"]
+texts["lab"]="به آزمایشگاه خوش آمدی. یک بازی انتخاب کن و با آرامش تمرین کن."
+texts["cards"]="یک کارت را برگردان و معنی واژه را یاد بگیر."
+assert len(texts)==230, len(texts)
 voice=PiperVoice.load(sys.argv[2])
 out=root/"audio"
 out.mkdir(exist_ok=True)
