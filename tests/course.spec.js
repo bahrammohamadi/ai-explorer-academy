@@ -25,3 +25,21 @@ test('enriched course, saved step and first attempt retention',async({page})=>{
  await expect(page.getByRole('heading',{name:'پایان دوره و یادداری'})).toBeVisible();
  await expect(page.getByRole('heading',{name:'شواهد پروژه‌ها'})).toBeVisible();
 });
+
+test('free exploration is separate from completed practice',async({page})=>{
+ await page.goto('http://127.0.0.1:8080/');
+ await page.getByRole('button',{name:/شروع مأموریت/}).click();
+ await page.getByRole('button',{name:'فکر کن',exact:true}).click();
+ await expect(page.getByRole('button',{name:'چک‌لیست پایان مأموریت'})).toBeVisible();
+ expect(await page.evaluate(()=>state.completed.L01??null)).toBeNull();
+ await page.getByRole('button',{name:'چک‌لیست پایان مأموریت'}).click();
+ await expect(page.getByRole('heading',{name:'مثال ببین'})).toBeVisible();
+ await page.getByRole('button',{name:/قدم بعدی/}).click();
+ await page.getByRole('button',{name:'تمرین مرتبط با این درس'}).click();
+ await page.getByRole('button',{name:'بازگشت به درس'}).click();
+ await page.getByRole('button',{name:'فعالیت را امتحان کردم',exact:true}).click();
+ await page.getByRole('button',{name:/قدم بعدی/}).click();
+ await page.getByRole('button',{name:/انجام دادم/}).click();
+ expect(await page.evaluate(()=>state.visitedSteps.L01)).toBe(15);
+ expect(await page.evaluate(()=>!!state.completed.L01)).toBe(true);
+});

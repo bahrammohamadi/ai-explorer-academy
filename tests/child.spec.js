@@ -17,6 +17,7 @@ test('child journey, responsive layout, voice and parent separation', async ({pa
   await page.getByRole('button',{name:/قدم بعدی/}).click();
   await expect(page.getByRole('heading',{name:'مثال ببین'})).toBeVisible();
   await page.getByRole('button',{name:/قدم بعدی/}).click();
+  await page.getByRole('button',{name:'فعالیت را امتحان کردم',exact:true}).click();
   await page.getByRole('button',{name:/قدم بعدی/}).click();
   await page.getByRole('button',{name:/انجام دادم/}).click();
   await page.getByRole('button',{name:'آزمایشگاه',exact:true}).click();
