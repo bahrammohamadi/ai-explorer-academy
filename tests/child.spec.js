@@ -8,7 +8,10 @@ test('child journey, responsive layout, voice and parent separation', async ({pa
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.getByRole('button',{name:/شروع مأموریت/}).click();
   await expect(page.getByRole('heading',{name:'ماشین باهوش؟'})).toBeVisible();
+  const response=page.waitForResponse(r=>r.url().endsWith('/audio/L01-learn.mp3')&&[200,206].includes(r.status()));
   await page.getByRole('button',{name:'بخوان برام'}).click();
+  await response;
+  await expect.poll(()=>page.evaluate(()=>audio?.currentTime??0)).toBeGreaterThan(0);
   await expect(page.locator('#voiceBar')).toContainText('پخش توضیح فارسی');
   await page.getByRole('button',{name:'توقف'}).click();
   await page.getByRole('button',{name:/قدم بعدی/}).click();
