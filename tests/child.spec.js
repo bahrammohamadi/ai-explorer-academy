@@ -150,3 +150,22 @@ test('parent sections, corrected feedback and local sound preference',async({pag
  await expect(page.getByText('پخش صدا خاموش است',{exact:false})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+test('standards: offline alternatives and parent evidence',async({page})=>{
+ await page.setViewportSize({width:320,height:800});
+ await page.goto('http://127.0.0.1:8080/');
+ await page.getByRole('button',{name:/شروع مأموریت/}).click();
+ await page.getByRole('button',{name:/قدم بعدی/}).click();
+ await page.getByRole('button',{name:/قدم بعدی/}).click();
+ await page.getByText('راه دیگر: بدون صفحه‌نمایش').click();
+ await expect(page.getByText('دو ابزار خانه را مقایسه کن.',{exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+ await page.getByRole('button',{name:'بخش والد'}).click();
+ await page.getByLabel('رمز والد',{exact:true}).fill('1234');
+ await page.getByRole('button',{name:'باز کردن پنل'}).click();
+ await page.getByRole('button',{name:'ارزیابی',exact:false}).first().click();
+ await expect(page.getByRole('heading',{name:'شواهد واقعی یادگیری'})).toBeVisible();
+ await page.getByText('ماشین باهوش؟ · هنوز مشاهده نشده',{exact:true}).click();
+ await page.getByRole('button',{name:'مستقل',exact:true}).first().click();
+ await expect(page.getByText('ماشین باهوش؟ · مستقل',{exact:true})).toBeVisible();
+});
