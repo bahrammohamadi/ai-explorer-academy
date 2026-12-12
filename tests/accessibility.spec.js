@@ -15,10 +15,10 @@ test('WCAG 2.2 automated A/AA checks on primary views',async({page},info)=>{
  }
  await check('home');
  await page.getByRole('button',{name:/شروع مأموریت/}).click();await check('lesson');
- await page.getByRole('button',{name:'چالش‌ها',exact:true}).click();await check('quiz');
+ await page.getByRole('button',{name:'آزمایشگاه',exact:true}).click();await page.getByRole('button',{name:'چالش‌ها',exact:true}).click();await check('quiz');
  await page.getByRole('button',{name:'آزمایشگاه',exact:true}).click();await check('lab');
  await page.getByRole('button',{name:/فرمانده ربات/}).click();await check('maze');
- await page.getByRole('button',{name:'کارت‌ها',exact:true}).click();await check('cards');
+ await page.getByRole('button',{name:'آزمایشگاه',exact:true}).click();await page.getByRole('button',{name:'کارت‌ها',exact:true}).click();await check('cards');
  await page.getByRole('button',{name:'اختراع‌ها',exact:true}).click();await check('projects');
  await page.getByRole('button',{name:'بخش والد'}).click();await check('gate');
  await page.getByLabel('رمز والد',{exact:true}).fill('1234');await page.getByRole('button',{name:'باز کردن پنل'}).click();await check('parent');

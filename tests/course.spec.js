@@ -1,0 +1,27 @@
+const {test,expect}=require('@playwright/test');
+test('enriched course, saved step and first attempt retention',async({page})=>{
+ await page.goto('http://127.0.0.1:8080/');
+ await page.getByRole('button',{name:/شروع مأموریت/}).click();
+ await page.getByText('بیشتر یاد بگیر',{exact:true}).click();
+ await expect(page.getByText('برنامه معمولی معمولاً دستورهایی',{exact:false})).toBeVisible();
+ await page.getByRole('button',{name:/قدم بعدی/}).click();
+ await page.reload();
+ await page.getByRole('button',{name:/شروع مأموریت/}).click();
+ await expect(page.getByRole('heading',{name:'مثال ببین'})).toBeVisible();
+ await page.getByRole('button',{name:/قدم بعدی/}).click();
+ await page.getByRole('button',{name:'تمرین مرتبط با این درس'}).click();
+ await expect(page.getByRole('heading',{name:/کارآگاه داده/})).toBeVisible();
+ await page.getByRole('button',{name:'خانه',exact:true}).click();
+ await page.locator('.homeTile[data-value="quiz"]').click();
+ await page.getByRole('button',{name:'تایمر ساده',exact:true}).click();
+ await page.getByRole('button',{name:'تشخیص اشیا در تصویر'}).click();
+ expect(await page.evaluate(()=>[state.attempts.M01.first,state.attempts.M01.count,state.quiz.M01.choice])).toEqual([0,2,2]);
+ await page.reload();
+ expect(await page.evaluate(()=>state.attempts.M01.count)).toBe(2);
+ await page.getByRole('button',{name:'بخش والد'}).click();
+ await page.getByLabel('رمز والد',{exact:true}).fill('1234');
+ await page.getByRole('button',{name:'باز کردن پنل'}).click();
+ await page.getByRole('button',{name:'ارزیابی',exact:false}).first().click();
+ await expect(page.getByRole('heading',{name:'پایان دوره و یادداری'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'شواهد پروژه‌ها'})).toBeVisible();
+});

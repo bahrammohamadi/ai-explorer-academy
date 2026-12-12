@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/validate_standards.py index.html
+      - run: python3 scripts/validate_standards.py index.html && python3 scripts/validate_course.py index.html
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -40,7 +40,7 @@ jobs:
           npm install --ignore-scripts --no-save @playwright/test@1.65.2 axe-core@4.14.1
           npx playwright install --with-deps chromium
           python3 -m http.server 8080 --directory site > /tmp/academy-http.log 2>&1 &
-          npx playwright test tests/child.spec.js tests/accessibility.spec.js tests/mobile-design.spec.js --reporter=list
+          npx playwright test tests/child.spec.js tests/accessibility.spec.js tests/mobile-design.spec.js tests/course.spec.js --reporter=list
       - uses: actions/upload-artifact@v4
         if: always()
         with:

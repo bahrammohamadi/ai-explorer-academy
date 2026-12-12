@@ -1,9 +1,12 @@
 const {test,expect}=require('@playwright/test');
 for(const width of [320,390,768,1280])test('mobile product design '+width,async({page},info)=>{
  await page.setViewportSize({width,height:844});await page.goto('http://127.0.0.1:8080/');
- await expect(page.locator('#nav .systemIcon')).toHaveCount(6);
+ await expect(page.locator('#nav .systemIcon')).toHaveCount(5);
+ await expect(page.locator('.chapter')).toHaveCount(0);
+ await page.getByRole('button',{name:'مسیر',exact:true}).click();
  await expect(page.locator('.chapter')).toHaveCount(4);
- await expect(page.locator('.chapter .world')).toHaveCount(12);
+ await expect(page.locator('.worldGroup')).toHaveCount(12);
+ await page.getByRole('button',{name:'خانه',exact:true}).click();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
  const sizes=await page.locator('#nav button').evaluateAll(bs=>bs.map(b=>({w:b.getBoundingClientRect().width,h:b.getBoundingClientRect().height})));
  expect(sizes.every(s=>s.w>=48&&s.h>=48)).toBeTruthy();

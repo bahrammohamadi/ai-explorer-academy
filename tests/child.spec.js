@@ -23,7 +23,8 @@ test('child journey, responsive layout, voice and parent separation', async ({pa
   await page.getByRole('button',{name:/فرمانده ربات/}).click();
   for(const key of ['→','→','→','↓','↓','↓'])await page.getByRole('button',{name:key,exact:true}).click();
   await expect(page.getByRole('status').filter({hasText:'ربات به هدف رسید'})).toBeVisible();
-  await page.getByRole('button',{name:'چالش‌ها'}).click();
+  await page.getByRole('button',{name:'آزمایشگاه',exact:true}).click();
+  await page.getByRole('button',{name:'چالش‌ها',exact:true}).click();
   await page.getByRole('button',{name:'تشخیص اشیا در تصویر'}).click();
   await expect(page.getByText('آفرین!',{exact:false})).toBeVisible();
   await page.getByRole('button',{name:'بخش والد'}).click();
@@ -71,6 +72,7 @@ test('parent PIN change, denied entry, relock, games and vocabulary',async ({pag
  await expect(page.getByText('دوباره امتحان کن',{exact:false})).toBeVisible();
  await page.getByRole('button',{name:'توپ',exact:true}).click();
  await expect(page.getByText('آفرین! مرحله را حل کردی.')).toBeVisible();
+ await page.getByRole('button',{name:'آزمایشگاه',exact:true}).click();
  await page.getByRole('button',{name:'کارت‌ها',exact:true}).click();
  await page.getByRole('button',{name:'برگرداندن کارت'}).click();
  await expect(page.getByRole('heading',{name:'هوش مصنوعی',exact:true})).toBeVisible();
@@ -111,9 +113,9 @@ test('model training, coding, prompts, truth and review',async({page})=>{
  await page.getByRole('button',{name:'آزمایشگاه',exact:true}).click();
  await page.getByRole('button',{name:/مرور هوشمند/}).click();
  await page.getByRole('button',{name:'شروع مرور'}).click();
- await expect(page.getByText('مرور ۱ از ۴۸',{exact:true})).toBeVisible();
+ await expect(page.getByText('مرور ۱ از ۸',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'مرور بعدی'}).click();
- await expect(page.getByText('مرور ۲ از ۴۸',{exact:true})).toBeVisible();
+ await expect(page.getByText('مرور ۲ از ۸',{exact:true})).toBeVisible();
 });
 test('alternate narrator plays after parent changes voice',async({page})=>{
  await page.goto('http://127.0.0.1:8080/');
@@ -131,6 +133,7 @@ test('alternate narrator plays after parent changes voice',async({page})=>{
 test('parent sections, corrected feedback and local sound preference',async({page})=>{
  await page.setViewportSize({width:320,height:800});
  await page.goto('http://127.0.0.1:8080/');
+ await page.getByRole('button',{name:'آزمایشگاه',exact:true}).click();
  await page.getByRole('button',{name:'چالش‌ها',exact:true}).click();
  await page.getByRole('button',{name:'تایمر ساده',exact:true}).click();
  await expect(page.getByText('یک بار دیگر فکر کن.',{exact:false})).toBeVisible();
