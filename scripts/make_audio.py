@@ -35,9 +35,11 @@ for g in data["adventureGroups"]:
     for m in g["missions"]:
         for suffix in ("story","question","feedback"):
             texts[m["id"]+"-"+suffix]=data["narration"][m["id"]+"-"+suffix]
+for id,g in data["projectGuides"].items():
+    texts[id+"-guide"]=data["narration"][id+"-guide"]
 assert set(data["narration"]) <= set(texts)
 texts.update(data["narration"])
-assert len(texts)==621, len(texts)
+assert len(texts)==633, len(texts)
 
 # Persian G2P and TTS: adapted from tiny-ava/demo/worker.js (Apache-2.0).
 # Pinned model commit 188fd27c7df8a3672f06ccc172885916256b87e6; CC BY 4.0.

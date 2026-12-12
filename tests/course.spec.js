@@ -3,7 +3,7 @@ test('enriched course, saved step and first attempt retention',async({page})=>{
  await page.goto('http://127.0.0.1:8080/');
  await page.getByRole('button',{name:/شروع مأموریت/}).click();
  await page.getByText('بیشتر یاد بگیر',{exact:true}).click();
- await expect(page.getByText('برنامه معمولی معمولاً دستورهایی',{exact:false})).toBeVisible();
+ await expect(page.getByText('به ماشین حساب نگاه کن',{exact:false})).toBeVisible();
  await page.getByRole('button',{name:/قدم بعدی/}).click();
  await page.reload();
  await page.getByRole('button',{name:/شروع مأموریت/}).click();
@@ -42,4 +42,34 @@ test('free exploration is separate from completed practice',async({page})=>{
  await page.getByRole('button',{name:/انجام دادم/}).click();
  expect(await page.evaluate(()=>state.visitedSteps.L01)).toBe(15);
  expect(await page.evaluate(()=>!!state.completed.L01)).toBe(true);
+});
+
+test('discovery and glossary, persistence, guided project',async({page})=>{
+ await page.setViewportSize({width:320,height:780});
+ await page.goto('http://127.0.0.1:8080/');
+ await page.getByRole('button',{name:'ماجراجویی‌ها',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'ماجراجویی‌های تازه'})).toBeVisible();
+ await expect(page.locator('[data-action="adventureOpen"]')).toHaveCount(36);
+ await page.getByRole('button',{name:/عکس از نقطه‌ها/}).click();
+ await expect(page.getByRole('heading',{name:'عکس از نقطه‌ها'})).toBeVisible();
+ await page.getByRole('button',{name:'امتحان کردم',exact:true}).click();
+ await page.reload();
+ await page.getByRole('button',{name:'ماجراجویی‌ها',exact:true}).click();
+ await page.getByRole('button',{name:/عکس از نقطه‌ها/}).click();
+ await expect(page.getByRole('button',{name:'✓ امتحان کردم'})).toBeVisible();
+ await page.getByRole('button',{name:'جزئیات کمتر می‌شود',exact:true}).click();
+ await expect(page.getByRole('status').filter({hasText:'آفرین!'})).toBeVisible();
+ expect(await page.evaluate(()=>state.adventures.A01)).toEqual({choice:0,tried:true});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+ await page.getByRole('button',{name:'آزمایشگاه',exact:true}).click();
+ await page.getByRole('button',{name:'کارت‌ها',exact:true}).click();
+ await page.getByText('همه واژه‌ها',{exact:true}).click();
+ await expect(page.locator('[data-action="flashJump"]')).toHaveCount(48);
+ await page.getByRole('button',{name:'پیکسل',exact:true}).click();
+ await page.getByRole('button',{name:'برگرداندن کارت'}).click();
+ await expect(page.getByRole('heading',{name:'پیکسل'})).toBeVisible();
+ await page.getByRole('button',{name:'اختراع‌ها',exact:true}).click();
+ await page.getByText('چطور بسازم؟',{exact:true}).first().click();
+ await expect(page.getByText('یک جدول چهار در چهار بکش',{exact:false})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
