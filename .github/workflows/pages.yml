@@ -41,7 +41,7 @@ jobs:
           npm install --ignore-scripts --no-save @playwright/test@1.65.2 axe-core@4.14.1
           npx playwright install --with-deps chromium
           python3 -m http.server 8080 --directory site > /tmp/academy-http.log 2>&1 &
-          npx playwright test tests/child.spec.js tests/accessibility.spec.js tests/mobile-design.spec.js tests/course.spec.js tests/adventure-design.spec.js --reporter=list
+          npx playwright test tests/child.spec.js tests/accessibility.spec.js tests/mobile-design.spec.js tests/course.spec.js tests/adventure-design.spec.js tests/world-labs.spec.js --reporter=list
       - uses: actions/upload-artifact@v4
         if: always()
         with:
