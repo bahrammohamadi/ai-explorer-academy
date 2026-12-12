@@ -1,2 +1,2 @@
-# AI Explorer Academy 0.6.0
-Anonymous Persian parent-led AI literacy. 24 lessons, 36 quiz questions, 12 projects, 5 games, 16 vocabulary cards, 5 advanced studios and local parent PIN. Two experimental Persian narrators generated with pinned tiny-ava/G2P. No live AI connection, tracking, recording, or personal learner data. Progress stays local. See VOICE-CREDITS.txt.
+# AI Explorer Academy 0.7
+24 lessons, 48 quizzes, 12 projects, 5 games, 5 studios, 16 flashcards. Separate parent tabs and local PIN. Persian audio is experimental; optional manual Azure voice samples require a repository secret AZURE_SPEECH_KEY and variable AZURE_SPEECH_REGION. No live child cloud calls or credentials in site. No automatic paid calls. Human listening approval required before neural voice deployment.

@@ -48,6 +48,7 @@ test('parent PIN change, denied entry, relock, games and vocabulary',async ({pag
  await page.getByLabel('رمز والد',{exact:true}).fill('۱۲۳۴');
  await page.getByRole('button',{name:'باز کردن پنل'}).click();
  await expect(page.getByRole('heading',{name:'پنل والد و مربی'})).toBeVisible();
+ await page.getByRole('button',{name:'صدا و رمز'}).click();
  await page.getByLabel('رمز فعلی',{exact:true}).fill('1234');
  await page.getByLabel('رمز جدید',{exact:true}).fill('5678');
  await page.getByLabel('تکرار رمز جدید',{exact:true}).fill('5678');
@@ -110,18 +111,42 @@ test('model training, coding, prompts, truth and review',async({page})=>{
  await page.getByRole('button',{name:'آزمایشگاه',exact:true}).click();
  await page.getByRole('button',{name:/مرور هوشمند/}).click();
  await page.getByRole('button',{name:'شروع مرور'}).click();
- await expect(page.getByText('مرور ۱ از ۳۶',{exact:true})).toBeVisible();
+ await expect(page.getByText('مرور ۱ از ۴۸',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'مرور بعدی'}).click();
- await expect(page.getByText('مرور ۲ از ۳۶',{exact:true})).toBeVisible();
+ await expect(page.getByText('مرور ۲ از ۴۸',{exact:true})).toBeVisible();
 });
 test('alternate narrator plays after parent changes voice',async({page})=>{
  await page.goto('http://127.0.0.1:8080/');
  await page.getByRole('button',{name:'بخش والد'}).click();
  await page.getByLabel('رمز والد',{exact:true}).fill('1234');
  await page.getByRole('button',{name:'باز کردن پنل'}).click();
+ await page.getByRole('button',{name:'صدا و رمز'}).click();
  await page.getByRole('button',{name:'پریسا',exact:true}).click();
  const response=page.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/audio-alt/home.mp3')&&[200,206].includes(r.status()));
  await page.getByRole('button',{name:'شنیدن نمونه فارسی'}).click();
  await response;
  await expect.poll(()=>page.evaluate(()=>audio?.currentTime??0)).toBeGreaterThan(0);
+});
+
+test('parent sections, corrected feedback and local sound preference',async({page})=>{
+ await page.setViewportSize({width:320,height:800});
+ await page.goto('http://127.0.0.1:8080/');
+ await page.getByRole('button',{name:'چالش‌ها',exact:true}).click();
+ await page.getByRole('button',{name:'تایمر ساده',exact:true}).click();
+ await expect(page.getByText('یک بار دیگر فکر کن.',{exact:false})).toBeVisible();
+ await expect(page.locator('button.choice.right')).toHaveCount(0);
+ await page.getByRole('button',{name:'تشخیص اشیا در تصویر'}).click();
+ await expect(page.locator('button.choice.right')).toHaveCount(1);
+ await page.getByRole('button',{name:'بخش والد'}).click();
+ await page.getByLabel('رمز والد',{exact:true}).fill('1234');
+ await page.getByRole('button',{name:'باز کردن پنل'}).click();
+ await page.getByRole('button',{name:'راهنمای آموزش'}).click();
+ await expect(page.getByRole('heading',{name:'راهنمای اجرای جلسه برای والد'})).toBeVisible();
+ await page.getByRole('button',{name:'ارزیابی',exact:false}).first().click();
+ await expect(page.getByRole('heading',{name:'ارزیابی آغازین'})).toBeVisible();
+ await page.getByRole('button',{name:'صدا و رمز'}).click();
+ await page.getByRole('button',{name:'خاموش',exact:true}).click();
+ await page.getByRole('button',{name:'شنیدن نمونه فارسی'}).click();
+ await expect(page.getByText('پخش صدا خاموش است',{exact:false})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });

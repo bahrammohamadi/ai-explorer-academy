@@ -1,0 +1,21 @@
+name: Persian neural voice listening samples (manual)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate eight sample clips
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ vars.AZURE_SPEECH_REGION }}
+        run: python3 scripts/neural_samples.py .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: persian-neural-listening-samples
+          path: neural-samples/
+          retention-days: 7

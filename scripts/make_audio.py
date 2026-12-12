@@ -28,7 +28,9 @@ for id,icon,title,intro in data["studios"]["labs"]:
     texts["studio-"+id]=intro
 for i,c in enumerate(data["studios"]["claims"]):
     texts["claim-"+str(i)]=c[0]+" مدرک: "+c[1]
-assert len(texts)==241, len(texts)
+assert set(data["narration"]) <= set(texts)
+texts.update(data["narration"])
+assert len(texts)==265, len(texts)
 
 # Persian G2P and TTS: adapted from tiny-ava/demo/worker.js (Apache-2.0).
 # Pinned model commit 188fd27c7df8a3672f06ccc172885916256b87e6; CC BY 4.0.
@@ -54,10 +56,10 @@ def num(n):
 emoji={"🔴":"قرمز","🔵":"آبی","🟡":"زرد","🟩":"سبز","🟨":"زرد","🟥":"قرمز","⭐":"ستاره","🌙":"ماه","☀":"خورشید","⚽":"توپ فوتبال","🏀":"توپ بسکتبال","🎾":"توپ تنیس","🔺":"مثلث","❔":"علامت سؤال","→":"راست","←":"چپ","↑":"بالا","↓":"پایین"}
 def normalize(text):
     text=unicodedata.normalize("NFC",text).translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩يك","01234567890123456789یک"))
-    text=text.replace("AI","هوش مصنوعی").replace("Scratch","اسکرچ").replace("+"," به اضافه ").replace("="," برابر است با ").replace("−"," منهای ").replace("%"," درصد ").replace("·","، ").replace("،",",").replace("؛",";").replace("؟","?").replace("‌"," ")
+    text=text.replace("AI","هوش مصنوعی").replace("Scratch","اسکرچ").replace("+"," به اضافه ").replace("="," برابر است با ").replace("−"," منهای ").replace("%"," درصد ").replace("·","، ").replace("،",",").replace("؛",";").replace("؟","?")
     for k,v in emoji.items():text=text.replace(k," "+v+" ")
     text=re.sub(r"\d+",lambda m:num(int(m.group())),text)
-    text=re.sub(r"[^\u0600-\u06FF\s,.?!;:]", " ",text)
+    text=re.sub(r"[^\u0600-\u06FF\u200c\s,.?!;:]", " ",text)
     return re.sub(r"\s+"," ",text).strip()
 @functools.lru_cache(maxsize=4096)
 def g2p(clause):
@@ -106,12 +108,12 @@ def chunks(text):
     for segment in re.split(r"(?<=[.!?;,])\s+",text):
         words=segment.split();buf=""
         for w in words:
-            if len(buf)+len(w)>75 and buf:out.append(buf);buf=w
+            if len(buf)+len(w)>95 and buf:out.append(buf);buf=w
             else:buf=(buf+" "+w).strip()
         if buf:out.append(buf)
     return [s if s[-1] in ".?!;," else s+"." for s in out if s]
 def render_chunk(tokens,stress,voice):
-    a=tts.run(["audio"],{"tokens":tokens,"stress":stress,"voice":np.array([voice],dtype=np.int64),"speed":np.array([1.0],dtype=np.float32),"pitch_shift":np.array([0.0],dtype=np.float32),"pitch_range":np.array([1.05],dtype=np.float32)})[0].reshape(-1)
+    a=tts.run(["audio"],{"tokens":tokens,"stress":stress,"voice":np.array([voice],dtype=np.int64),"speed":np.array([0.95],dtype=np.float32),"pitch_shift":np.array([0.0],dtype=np.float32),"pitch_range":np.array([1.05],dtype=np.float32)})[0].reshape(-1)
     if not np.isfinite(a).all() or len(a)<2400 or float(np.max(np.abs(a)))<0.0001:raise ValueError("Invalid generated audio")
     peak=float(np.max(np.abs(a)))
     if peak>0.95:a=a*(0.95/peak)
@@ -126,7 +128,7 @@ with tempfile.TemporaryDirectory() as td:
         for name,voice in [("audio",2),("audio-alt",0)]:
             out=root/name;out.mkdir(exist_ok=True)
             waves=[render_chunk(tokens,stress,voice) for tokens,stress in parts]
-            combined=np.concatenate([np.concatenate((w,np.zeros(2400,dtype=np.float32))) for w in waves])
+            combined=np.concatenate([np.concatenate((w,np.zeros(4800,dtype=np.float32))) for w in waves])
             wav=Path(td)/"speech.wav"
             with wave.open(str(wav),"wb") as w:
                 w.setnchannels(1);w.setsampwidth(2);w.setframerate(24000)
