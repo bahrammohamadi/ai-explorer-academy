@@ -28,9 +28,12 @@ for id,icon,title,intro in data["studios"]["labs"]:
     texts["studio-"+id]=intro
 for i,c in enumerate(data["studios"]["claims"]):
     texts["claim-"+str(i)]=c[0]+" مدرک: "+c[1]
+for id,c in data["course"].items():
+    for k in ("concept","worked","transfer","misconception","hint"):
+        texts[id+"-"+k]=c[k]
 assert set(data["narration"]) <= set(texts)
 texts.update(data["narration"])
-assert len(texts)==265, len(texts)
+assert len(texts)==481, len(texts)
 
 # Persian G2P and TTS: adapted from tiny-ava/demo/worker.js (Apache-2.0).
 # Pinned model commit 188fd27c7df8a3672f06ccc172885916256b87e6; CC BY 4.0.
