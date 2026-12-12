@@ -1,0 +1,44 @@
+name: Professional Persian narration candidates (manual, paid)
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Sample first; full only after listening approval
+        required: true
+        default: sample
+        type: choice
+        options: [sample, full]
+      character_ceiling:
+        description: Explicit maximum characters (provider credits may differ)
+        required: true
+        default: '5000'
+        type: string
+      authorize_cost:
+        description: Confirm provider costs and commercial voice rights
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  candidates:
+    if: inputs.authorize_cost
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Generate candidate audio (not deployed)
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+          SCOPE: ${{ inputs.scope }}
+          BUDGET: ${{ inputs.character_ceiling }}
+        run: python3 scripts/pro_voice.py "$SCOPE" . --budget "$BUDGET"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: narration-candidates
+          path: voice-candidates/
+          if-no-files-found: ignore
+          retention-days: 7

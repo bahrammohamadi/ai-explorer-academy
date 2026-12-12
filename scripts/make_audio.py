@@ -5,41 +5,9 @@ import numpy as np
 import onnxruntime as ort
 
 root=Path(sys.argv[1])
-html=(root/"index.html").read_text(encoding="utf-8")
-data=json.loads(re.search(r'<script type="application/json" id="data">(.*?)</script>',html,re.S).group(1))
-texts={"home":"سلام کاوشگر! برای شروع روی مأموریت بزن. با بازی و آزمایش، هوش مصنوعی را کشف کن.","game":"ربات را با فلش‌ها به ستاره برسان. مراقب دیوارها باش. اول مسیر را حدس بزن، بعد امتحان کن.","lessons":"از دنیای یادگیری یک مأموریت انتخاب کن.","projects":"در کارگاه اختراع، چیزهای تازه بساز."}
-for l in data["lessons"]:
-    for k in ("learn","example","task","check"):
-        texts[l["id"]+"-"+k]=data["child"][l["id"]][k]
-for q in data["quiz"]:
-    texts[q["id"]+"-question"]=q["prompt"]+"، گزینه‌ها: "+"، ".join(q["options"])
-    texts[q["id"]+"-feedback"]=q["feedback"]
-for p in data["projects"]:
-    texts[p["id"]]=p["title"]+"، "+p["deliverable"]+"، "+p["acceptance"]
-for g in data["games"]:
-    texts["game-"+g["id"]]=g["intro"]
-    for r in g["rounds"]:
-        texts[r["id"]]=r["prompt"]+"، گزینه‌ها: "+"، ".join(r["options"])
-for f in data["cards"]:
-    texts[f["id"]]=f["fa"]+"، "+f["definition"]
-texts["lab"]="به آزمایشگاه خوش آمدی. یک بازی انتخاب کن و با آرامش تمرین کن."
-texts["cards"]="یک کارت را برگردان و معنی واژه را یاد بگیر."
-for id,icon,title,intro in data["studios"]["labs"]:
-    texts["studio-"+id]=intro
-for i,c in enumerate(data["studios"]["claims"]):
-    texts["claim-"+str(i)]=c[0]+" مدرک: "+c[1]
-for id,c in data["course"].items():
-    for k in ("concept","worked","transfer","misconception","hint"):
-        texts[id+"-"+k]=c[k]
-for g in data["adventureGroups"]:
-    for m in g["missions"]:
-        for suffix in ("story","question","feedback"):
-            texts[m["id"]+"-"+suffix]=data["narration"][m["id"]+"-"+suffix]
-for id,g in data["projectGuides"].items():
-    texts[id+"-guide"]=data["narration"][id+"-guide"]
-assert set(data["narration"]) <= set(texts)
-texts.update(data["narration"])
-assert len(texts)==633, len(texts)
+from voice_texts import load_texts
+texts=load_texts(root)
+
 
 # Persian G2P and TTS: adapted from tiny-ava/demo/worker.js (Apache-2.0).
 # Pinned model commit 188fd27c7df8a3672f06ccc172885916256b87e6; CC BY 4.0.
@@ -112,17 +80,27 @@ def phonemize(text):
     if not any(s in phones for s in syms):raise ValueError("No phonemes")
     return np.array([[sid.get(s,sid["<unk>"]) for s in syms]],dtype=np.int64),np.array([stress],dtype=np.int64)
 def chunks(text):
+    # Keep whole sentences whenever possible; only split unusually long phrases
+    # at a word boundary. Commas remain inside the speech model's input.
     text=normalize(text)
     out=[]
-    for segment in re.split(r"(?<=[.!?;,])\s+",text):
-        words=segment.split();buf=""
-        for w in words:
-            if len(buf)+len(w)>95 and buf:out.append(buf);buf=w
+    for segment in re.split(r"(?<=[.!?])\s+",text):
+        buf=""
+        for w in segment.split():
+            if len(buf)+len(w)>145 and buf:
+                out.append(buf);buf=w
             else:buf=(buf+" "+w).strip()
         if buf:out.append(buf)
-    return [s if s[-1] in ".?!;," else s+"." for s in out if s]
+    return [s for s in out if s]
+
+def pause_samples(s):
+    if s.endswith("?"): return 7200
+    if s.endswith("!"): return 6000
+    if s.endswith("."): return 5760
+    if s.endswith((",", ";", ":")): return 2880
+    return 1680
 def render_chunk(tokens,stress,voice):
-    a=tts.run(["audio"],{"tokens":tokens,"stress":stress,"voice":np.array([voice],dtype=np.int64),"speed":np.array([0.95],dtype=np.float32),"pitch_shift":np.array([0.0],dtype=np.float32),"pitch_range":np.array([1.05],dtype=np.float32)})[0].reshape(-1)
+    a=tts.run(["audio"],{"tokens":tokens,"stress":stress,"voice":np.array([voice],dtype=np.int64),"speed":np.array([0.98],dtype=np.float32),"pitch_shift":np.array([0.0],dtype=np.float32),"pitch_range":np.array([1.15],dtype=np.float32)})[0].reshape(-1)
     if not np.isfinite(a).all() or len(a)<2400 or float(np.max(np.abs(a)))<0.0001:raise ValueError("Invalid generated audio")
     peak=float(np.max(np.abs(a)))
     if peak>0.95:a=a*(0.95/peak)
@@ -132,12 +110,13 @@ assert "هوش مصنوعی" in normalize("AI")
 with tempfile.TemporaryDirectory() as td:
     for key,text in texts.items():
         assert re.fullmatch(r"[A-Za-z0-9-]+",key) and text.strip()
-        parts=[phonemize(s) for s in chunks(text)]
+        segments=chunks(text)
+        parts=[phonemize(s) for s in segments]
         assert parts,key
         for name,voice in [("audio",2),("audio-alt",0)]:
             out=root/name;out.mkdir(exist_ok=True)
             waves=[render_chunk(tokens,stress,voice) for tokens,stress in parts]
-            combined=np.concatenate([np.concatenate((w,np.zeros(4800,dtype=np.float32))) for w in waves])
+            combined=np.concatenate([np.concatenate((w,np.zeros(pause_samples(s),dtype=np.float32))) for w,s in zip(waves,segments)])
             wav=Path(td)/"speech.wav"
             with wave.open(str(wav),"wb") as w:
                 w.setnchannels(1);w.setsampwidth(2);w.setframerate(24000)

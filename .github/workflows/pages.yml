@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/validate_standards.py index.html && python3 scripts/validate_course.py index.html
+      - run: python3 scripts/validate_standards.py index.html && python3 scripts/validate_course.py index.html && python3 scripts/pro_voice.py plan .
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -33,6 +33,7 @@ jobs:
           test "$(git hash-object /tmp/voice/g2p_encoder.onnx)" = 4552ee4941dd67ff3e4adb26e5c47787cd947b21
           test "$(git hash-object /tmp/voice/g2p_decoder.onnx)" = 29d7ef2f6c8ca944d9ad655625e1d194a3b757a2
           python scripts/make_audio.py site /tmp/voice
+          python scripts/pro_voice.py install site --out approved-voice
       - run: |
           python3 -c 'from pathlib import Path; s=Path("site/index.html").read_text(); Path("/tmp/academy.js").write_text(s.split("<script>\n",1)[1].split("</script>",1)[0])'
           node --check /tmp/academy.js
