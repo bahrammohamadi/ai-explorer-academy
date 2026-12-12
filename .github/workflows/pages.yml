@@ -22,7 +22,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
           mkdir -p /tmp/voice site
-          cp index.html OFL.txt Lalezar-OFL.txt .nojekyll VOICE-CREDITS.txt VOICE-CODE-LICENSE.txt site/
+          cp index.html OFL.txt Lalezar-OFL.txt .nojekyll VOICE-CREDITS.txt VOICE-CODE-LICENSE.txt LUCIDE-LICENSE.txt site/
           base=https://raw.githubusercontent.com/mallahyari/tiny-ava/188fd27c7df8a3672f06ccc172885916256b87e6/demo/assets
           curl --fail --location --retry 3 "$base/tiny-ava-v2.onnx" -o /tmp/voice/tiny-ava-v2.onnx
           curl --fail --location --retry 3 "$base/tiny-ava-v2.json" -o /tmp/voice/tiny-ava-v2.json
@@ -40,7 +40,7 @@ jobs:
           npm install --ignore-scripts --no-save @playwright/test@1.65.2 axe-core@4.14.1
           npx playwright install --with-deps chromium
           python3 -m http.server 8080 --directory site > /tmp/academy-http.log 2>&1 &
-          npx playwright test tests/child.spec.js tests/accessibility.spec.js --reporter=list
+          npx playwright test tests/child.spec.js tests/accessibility.spec.js tests/mobile-design.spec.js --reporter=list
       - uses: actions/upload-artifact@v4
         if: always()
         with:
